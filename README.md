@@ -1,35 +1,111 @@
-# Qaryati — Palestinian Villages Knowledge Platform
+# Qaryati | Palestinian Villages Knowledge Platform
 
-Advanced Software Engineering · Fall 2026
+Advanced Software Engineering - Fall 2026
 
-## Starter baseline
+## Overview
 
-This is an AI-assisted starter scaffold for incremental implementation and study.
-The six-project solution contains the project references and initial package choices;
-no village domain, persistence, authentication or other business features are implemented yet.
-Each subsequent change should be implemented, reviewed and tested before committing.
+Qaryati is a RESTful backend for managing structured,
+source-based information about Palestinian villages.
 
-## Stack
+## Features
 
-C# / .NET 8 / ASP.NET Core Web API, with planned EF Core and SQL Server.
-The final backend will include versioned REST APIs, source provenance, authorization,
-external geocoding, Docker, automated tests, k6 measurements and engineering documentation.
+- Village identity, historical names and administrative information.
+- Geographic coordinates and nearby places.
+- Historical population records and source references.
+- History, heritage, agriculture, economy and public facilities.
+- Data verification, role-based authorization and audit history.
+- External geocoding and caching.
 
-## Run the starter
+## Technology Stack
 
-Requires the .NET 8 SDK and access to NuGet package feeds. Docker is not needed for this baseline.
+| Technology | Purpose |
+|---|---|
+| ASP.NET Core / .NET 8 | REST API |
+| SQL Server | Relational database |
+| EF Core / Dapper | ORM and native SQL |
+| Identity / JWT | Authentication and authorization |
+| Redis | Geocoding cache |
+| Output Caching | Search optimization |
+| Open-Meteo | External geocoding |
+| Swagger / Apidog | API documentation |
+| xUnit / k6 | Testing and performance |
+| Docker Compose | Deployment |
+
+## Getting Started
+
+Requirements: Docker Desktop, PowerShell 7 and .NET 8 SDK
+for local development and testing.
 
 ```powershell
-dotnet restore Qaryati.sln
-dotnet build Qaryati.sln
-dotnet run --project src/Qaryati.API/Qaryati.API.csproj -- --urls http://localhost:5080
+git clone https://github.com/israaissa2/Qaryati.git
+cd Qaryati
+pwsh -NoProfile -File scripts/Initialize-LocalSecrets.ps1
+docker compose up -d --build
 ```
 
-In a second terminal:
+- Swagger: http://localhost:8080/swagger/index.html
+- Health check: http://localhost:8080/health
+
+Database migrations run automatically.
+
+Administrator credentials are generated in the local
+.env file. Never commit this file.
+
+## Architecture
+
+Layered monolith with dependency inversion:
+
+- Domain: entities and business rules.
+- Application: services, DTOs and interfaces.
+- Infrastructure: persistence and external integrations.
+- API: controllers, middleware and security.
+
+## Testing
 
 ```powershell
-Invoke-RestMethod http://localhost:5080/health/live
+dotnet test tests/Qaryati.UnitTests/Qaryati.UnitTests.csproj
+pwsh -NoProfile -File scripts/Run-IntegrationTests.ps1
 ```
 
-Expected response: `{"status":"alive"}`. This is a bootstrap check, not a full system test.
-The starter has not been compiled in the generating environment because the .NET SDK is unavailable there.
+Recorded results: 53 unit tests and 5 integration tests passed.
+
+## Performance
+
+| Metric | Before | After |
+|---|---:|---:|
+| Read average | 4.03 ms | 1.62 ms |
+| Read P95 | 6.13 ms | 4.58 ms |
+| Read throughput | 190.25 req/s | 194.93 req/s |
+| Write average | 12.89 ms | 13.85 ms |
+| Write P95 | 18.04 ms | 20.65 ms |
+| Write throughput | 23.37 req/s | 23.26 req/s |
+| Error rate | 0% | 0% |
+
+Output caching reduced observed average read latency by 59.77%.
+Write latency increased slightly.
+
+Results are based on one local benchmark run per phase.
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Database ERD](docs/ERD.md)
+- [REST API](docs/API.md)
+- [OpenAPI / Apidog](docs/openapi.json)
+- [Deployment and Security](docs/DEPLOYMENT.md)
+- [Architecture Decisions](docs/adr/README.md)
+- [Performance Report](performance/README.md)
+- [Requirements Traceability](docs/TRACEABILITY.md)
+
+## Data Policy
+
+Test and benchmark records are synthetic and must not be
+treated as verified Palestinian village information.
+
+## Stop
+
+```powershell
+docker compose down
+```
+
+Database data is preserved in the Docker volume.
