@@ -13,3 +13,5 @@ performance/results/*.json
 .env
 .env.*
 !.env.example
+
+/secrets/

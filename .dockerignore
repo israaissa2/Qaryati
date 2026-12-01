@@ -10,3 +10,5 @@ TestResults
 **/secrets.json
 *.user
 *.suo
+
+secrets/

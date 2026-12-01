@@ -41,16 +41,17 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: "8080"
-      ConnectionStrings__Qaryati: "Server=sqlserver,1433;Database=Qaryati;User Id=sa;Password=${QARYATI_SQL_PASSWORD};Encrypt=True;TrustServerCertificate=True"
-      ConnectionStrings__Redis: "redis:6379,password=${QARYATI_REDIS_PASSWORD},abortConnect=false,connectTimeout=1000,syncTimeout=1000"
-      Jwt__Key: "${QARYATI_JWT_KEY:?JWT key required}"
       Jwt__Issuer: Qaryati
       Jwt__Audience: Qaryati.Client
       Jwt__ExpirationMinutes: "30"
       BootstrapAdmin__Email: "${QARYATI_ADMIN_EMAIL:?Admin email required}"
-      BootstrapAdmin__Password: "${QARYATI_ADMIN_PASSWORD:?Admin password required}"
       Database__ApplyMigrations: "true"
       Swagger__Enabled: "true"
+    secrets:
+      - Jwt__Key
+      - BootstrapAdmin__Password
+      - ConnectionStrings__Qaryati
+      - ConnectionStrings__Redis
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
@@ -61,3 +62,16 @@ services:
 
 volumes:
   sqlserver-data:
+
+secrets:
+  Jwt__Key:
+    file: ./secrets/Jwt__Key
+
+  BootstrapAdmin__Password:
+    file: ./secrets/BootstrapAdmin__Password
+
+  ConnectionStrings__Qaryati:
+    file: ./secrets/ConnectionStrings__Qaryati
+
+  ConnectionStrings__Redis:
+    file: ./secrets/ConnectionStrings__Redis

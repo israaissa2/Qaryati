@@ -9,6 +9,13 @@ using Qaryati.Infrastructure.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
+if (Directory.Exists("/run/secrets"))
+{
+    builder.Configuration.AddKeyPerFile(
+        directoryPath: "/run/secrets",
+        optional: false);
+}
+
 var connectionString = builder.Configuration
     .GetConnectionString("Qaryati")
     ?? throw new InvalidOperationException(
@@ -82,6 +89,7 @@ app.Run();
 public partial class Program
 {
 }
+
 
 
 
