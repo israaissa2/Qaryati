@@ -31,6 +31,32 @@ source-based information about Palestinian villages.
 | xUnit / k6 | Testing and performance |
 | Docker Compose | Deployment |
 
+## Why ASP.NET Core / .NET 8?
+
+ASP.NET Core was selected after considering Spring Boot,
+Node.js and Python-based backend frameworks.
+
+| Criterion | Justification |
+|---|---|
+| Maintainability | Strong typing, dependency injection and explicit layer boundaries reduce coupling and improve refactoring. |
+| Security | ASP.NET Core Identity provides password hashing, JWT authentication, authorization policies and account lockout. |
+| Testability | Repository interfaces and dependency injection support isolated xUnit tests and integration testing. |
+| Scalability | Asynchronous I/O, connection pooling, Redis caching and containerization support increasing workloads. |
+| Development Efficiency | EF Core migrations, mature tooling and built-in API infrastructure reduce repetitive development work. |
+
+### Trade-offs
+
+Spring Boot provides comparable enterprise capabilities but
+requires a different ecosystem. Node.js offers rapid development
+and asynchronous I/O, while Python provides concise development
+and strong API frameworks.
+
+.NET was selected for its balance of maintainability, security,
+performance and development efficiency within the project.
+
+Horizontal scaling would require distributed cache invalidation
+and coordinated rate limiting.
+
 ## Getting Started
 
 Requirements: Docker Desktop, PowerShell 7 and .NET 8 SDK
@@ -91,7 +117,8 @@ Results are based on one local benchmark run per phase.
 - [Architecture](docs/ARCHITECTURE.md)
 - [Database ERD](docs/ERD.md)
 - [REST API](docs/API.md)
-- [OpenAPI / Apidog](docs/openapi.json)
+- [Published Apidog Documentation](https://slmqijo34t.apidog.io)
+- [OpenAPI Specification](docs/openapi.json)
 - [Deployment and Security](docs/DEPLOYMENT.md)
 - [Architecture Decisions](docs/adr/README.md)
 - [Performance Report](performance/README.md)
@@ -109,3 +136,4 @@ docker compose down
 ```
 
 Database data is preserved in the Docker volume.
+
