@@ -38,8 +38,11 @@ public static class SwaggerRegistration
 
             options.OperationFilter<
                 AuthorizationOperationFilter>();
+
+            options.OperationFilter<EndpointDocumentationFilter>();
         });
 
         return services;
     }
 }
+
