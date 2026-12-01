@@ -17,7 +17,7 @@ public sealed class AuditController : ControllerBase
     }
 
     [HttpGet("{entityType}/{entityId:guid}")]
-    public async Task<IActionResult> GetHistory(
+    public async Task<ActionResult<IReadOnlyList<Qaryati.Application.DTOs.AuditEntryDto>>> GetHistory(
         string entityType,
         Guid entityId,
         CancellationToken cancellationToken)
@@ -28,3 +28,4 @@ public sealed class AuditController : ControllerBase
             cancellationToken));
     }
 }
+

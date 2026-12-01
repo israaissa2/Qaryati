@@ -19,7 +19,7 @@ public sealed class SourcesController : ControllerBase
 
     [HttpGet]
     [AllowAnonymous]
-    public async Task<IActionResult> GetAll(
+    public async Task<ActionResult<IReadOnlyList<SourceDto>>> GetAll(
         CancellationToken cancellationToken)
     {
         return Ok(await _service.GetAllAsync(
@@ -28,7 +28,7 @@ public sealed class SourcesController : ControllerBase
 
     [HttpGet("{id:guid}")]
     [AllowAnonymous]
-    public async Task<IActionResult> GetById(
+    public async Task<ActionResult<SourceDto>> GetById(
         Guid id,
         CancellationToken cancellationToken)
     {
@@ -37,8 +37,9 @@ public sealed class SourcesController : ControllerBase
     }
 
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     [Authorize(Policy = "CanEdit")]
-    public async Task<IActionResult> Create(
+    public async Task<ActionResult<SourceDto>> Create(
         [FromBody] CreateSourceRequest request,
         CancellationToken cancellationToken)
     {
@@ -53,7 +54,7 @@ public sealed class SourcesController : ControllerBase
 
     [HttpPut("{id:guid}")]
     [Authorize(Policy = "CanEdit")]
-    public async Task<IActionResult> Update(
+    public async Task<ActionResult<SourceDto>> Update(
         Guid id,
         [FromBody] UpdateSourceRequest request,
         CancellationToken cancellationToken)
@@ -64,6 +65,7 @@ public sealed class SourcesController : ControllerBase
 
     [HttpDelete("{id:guid}")]
     [Authorize(Policy = "AdminOnly")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(
         Guid id,
         [FromQuery, BindRequired] Guid version,
@@ -75,3 +77,4 @@ public sealed class SourcesController : ControllerBase
         return NoContent();
     }
 }
+

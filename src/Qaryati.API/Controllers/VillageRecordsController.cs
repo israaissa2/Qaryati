@@ -23,7 +23,7 @@ public abstract class VillageRecordsController<TDto, TCreate, TUpdate>
 
     [HttpGet]
     [AllowAnonymous]
-    public async Task<IActionResult> GetAll(
+    public async Task<ActionResult<IReadOnlyList<TDto>>> GetAll(
         Guid villageId,
         CancellationToken cancellationToken)
     {
@@ -33,7 +33,7 @@ public abstract class VillageRecordsController<TDto, TCreate, TUpdate>
 
     [HttpGet("{recordId:guid}")]
     [AllowAnonymous]
-    public async Task<IActionResult> GetById(
+    public async Task<ActionResult<TDto>> GetById(
         Guid villageId,
         Guid recordId,
         CancellationToken cancellationToken)
@@ -43,8 +43,9 @@ public abstract class VillageRecordsController<TDto, TCreate, TUpdate>
     }
 
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     [Authorize(Policy = "CanEdit")]
-    public async Task<IActionResult> Create(
+    public async Task<ActionResult<TDto>> Create(
         Guid villageId,
         [FromBody] TCreate request,
         CancellationToken cancellationToken)
@@ -64,7 +65,7 @@ public abstract class VillageRecordsController<TDto, TCreate, TUpdate>
 
     [HttpPut("{recordId:guid}")]
     [Authorize(Policy = "CanEdit")]
-    public async Task<IActionResult> Update(
+    public async Task<ActionResult<TDto>> Update(
         Guid villageId,
         Guid recordId,
         [FromBody] TUpdate request,
@@ -77,7 +78,7 @@ public abstract class VillageRecordsController<TDto, TCreate, TUpdate>
 
     [HttpPut("{recordId:guid}/review")]
     [Authorize(Policy = "CanVerify")]
-    public async Task<IActionResult> Review(
+    public async Task<ActionResult<TDto>> Review(
         Guid villageId,
         Guid recordId,
         [FromBody] ReviewRecordRequest request,
@@ -90,6 +91,7 @@ public abstract class VillageRecordsController<TDto, TCreate, TUpdate>
 
     [HttpDelete("{recordId:guid}")]
     [Authorize(Policy = "AdminOnly")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(
         Guid villageId,
         Guid recordId,
@@ -103,3 +105,4 @@ public abstract class VillageRecordsController<TDto, TCreate, TUpdate>
         return NoContent();
     }
 }
+

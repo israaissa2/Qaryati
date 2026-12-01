@@ -1,4 +1,5 @@
 using Qaryati.API;
+using Qaryati.API.Documentation;
 using Qaryati.API.Middleware;
 using Qaryati.API.Security;
 using Qaryati.Infrastructure;
@@ -26,11 +27,31 @@ builder.Services.AddQaryatiAuthentication(
 
 builder.Services.AddQaryatiServices();
 
+builder.Services.AddQaryatiSwagger();
+
+builder.Services.AddQaryatiApiSecurity(
+    builder.Configuration);
+
 var app = builder.Build();
+
+app.UseMiddleware<RequestLoggingMiddleware>();
 
 app.UseExceptionHandler();
 
 app.UseStatusCodePages();
+
+if (app.Environment.IsDevelopment() ||
+    app.Configuration.GetValue<bool>("Swagger:Enabled"))
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseRouting();
+
+app.UseCors("QaryatiCors");
+
+app.UseRateLimiter();
 
 app.UseAuthentication();
 

@@ -20,7 +20,7 @@ public sealed class GovernoratesController : ControllerBase
 
     [HttpGet]
     [AllowAnonymous]
-    public async Task<IActionResult> GetAll(
+    public async Task<ActionResult<IReadOnlyList<GovernorateDto>>> GetAll(
         CancellationToken cancellationToken)
     {
         return Ok(await _service.GetAllAsync(
@@ -29,7 +29,7 @@ public sealed class GovernoratesController : ControllerBase
 
     [HttpGet("{id:guid}")]
     [AllowAnonymous]
-    public async Task<IActionResult> GetById(
+    public async Task<ActionResult<GovernorateDto>> GetById(
         Guid id,
         CancellationToken cancellationToken)
     {
@@ -38,8 +38,9 @@ public sealed class GovernoratesController : ControllerBase
     }
 
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     [Authorize(Policy = "AdminOnly")]
-    public async Task<IActionResult> Create(
+    public async Task<ActionResult<GovernorateDto>> Create(
         [FromBody] CreateGovernorateRequest request,
         CancellationToken cancellationToken)
     {
@@ -54,7 +55,7 @@ public sealed class GovernoratesController : ControllerBase
 
     [HttpPut("{id:guid}")]
     [Authorize(Policy = "AdminOnly")]
-    public async Task<IActionResult> Update(
+    public async Task<ActionResult<GovernorateDto>> Update(
         Guid id,
         [FromBody] UpdateGovernorateRequest request,
         CancellationToken cancellationToken)
@@ -65,6 +66,7 @@ public sealed class GovernoratesController : ControllerBase
 
     [HttpDelete("{id:guid}")]
     [Authorize(Policy = "AdminOnly")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(
         Guid id,
         [FromQuery, BindRequired] Guid version,
@@ -76,3 +78,4 @@ public sealed class GovernoratesController : ControllerBase
         return NoContent();
     }
 }
+

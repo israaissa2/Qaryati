@@ -19,7 +19,7 @@ public sealed class VillagesController : ControllerBase
 
     [HttpGet]
     [AllowAnonymous]
-    public async Task<IActionResult> Search(
+    public async Task<ActionResult<Qaryati.Application.Common.PagedResult<VillageDto>>> Search(
         [FromQuery] VillageQuery query,
         CancellationToken cancellationToken)
     {
@@ -29,7 +29,7 @@ public sealed class VillagesController : ControllerBase
 
     [HttpGet("{id:guid}")]
     [AllowAnonymous]
-    public async Task<IActionResult> GetById(
+    public async Task<ActionResult<VillageDto>> GetById(
         Guid id,
         CancellationToken cancellationToken)
     {
@@ -38,8 +38,9 @@ public sealed class VillagesController : ControllerBase
     }
 
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     [Authorize(Policy = "CanEdit")]
-    public async Task<IActionResult> Create(
+    public async Task<ActionResult<VillageDto>> Create(
         [FromBody] CreateVillageRequest request,
         CancellationToken cancellationToken)
     {
@@ -54,7 +55,7 @@ public sealed class VillagesController : ControllerBase
 
     [HttpPut("{id:guid}")]
     [Authorize(Policy = "CanEdit")]
-    public async Task<IActionResult> Update(
+    public async Task<ActionResult<VillageDto>> Update(
         Guid id,
         [FromBody] UpdateVillageRequest request,
         CancellationToken cancellationToken)
@@ -65,6 +66,7 @@ public sealed class VillagesController : ControllerBase
 
     [HttpDelete("{id:guid}")]
     [Authorize(Policy = "AdminOnly")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(
         Guid id,
         [FromQuery, BindRequired] Guid version,
@@ -76,3 +78,4 @@ public sealed class VillagesController : ControllerBase
         return NoContent();
     }
 }
+
