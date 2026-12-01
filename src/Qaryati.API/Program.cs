@@ -30,8 +30,11 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+await AuthSeeder.SeedAsync(app.Services, app.Configuration);
+
 app.Run();
 
 public partial class Program
 {
 }
+
