@@ -1,3 +1,6 @@
+using Qaryati.API;
+using Qaryati.API.Documentation;
+using Qaryati.API.Middleware;
 using Qaryati.API.Security;
 using Qaryati.Infrastructure;
 using Qaryati.Infrastructure.Identity;
@@ -13,6 +16,8 @@ builder.Services.AddControllers();
 
 builder.Services.AddProblemDetails();
 
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
 builder.Services.AddQaryatiPersistence(connectionString);
 
 builder.Services.AddQaryatiIdentity(connectionString);
@@ -20,9 +25,33 @@ builder.Services.AddQaryatiIdentity(connectionString);
 builder.Services.AddQaryatiAuthentication(
     builder.Configuration);
 
+builder.Services.AddQaryatiServices();
+
+builder.Services.AddQaryatiSwagger();
+
+builder.Services.AddQaryatiApiSecurity(
+    builder.Configuration);
+
 var app = builder.Build();
 
+app.UseMiddleware<RequestLoggingMiddleware>();
+
 app.UseExceptionHandler();
+
+app.UseStatusCodePages();
+
+if (app.Environment.IsDevelopment() ||
+    app.Configuration.GetValue<bool>("Swagger:Enabled"))
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseRouting();
+
+app.UseCors("QaryatiCors");
+
+app.UseRateLimiter();
 
 app.UseAuthentication();
 
@@ -30,11 +59,11 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-await AuthSeeder.SeedAsync(app.Services, app.Configuration);
+await AuthSeeder.SeedAsync(
+    app.Services, app.Configuration);
 
 app.Run();
 
 public partial class Program
 {
 }
-

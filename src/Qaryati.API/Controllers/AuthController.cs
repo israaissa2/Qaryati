@@ -36,6 +36,7 @@ public sealed class AuthController : ControllerBase
     }
 
     [HttpPost("register")]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("AuthAttempts")]
     [AllowAnonymous]
     public async Task<IActionResult> Register(
         RegisterRequest request,
@@ -81,6 +82,7 @@ public sealed class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("AuthAttempts")]
     [AllowAnonymous]
     public async Task<IActionResult> Login(
         LoginRequest request)
@@ -257,3 +259,4 @@ public sealed class AuthController : ControllerBase
             new ValidationProblemDetails(errors));
     }
 }
+
