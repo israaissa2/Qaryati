@@ -1,0 +1,16 @@
+{
+  "phase": "baseline",
+  "scenario": "read",
+  "virtualUsers": 20,
+  "duration": "30s",
+  "k6Version": "1.0.0",
+  "averageResponseTimeMs": 4.030919675401811,
+  "p95ResponseTimeMs": 6.1298492499999995,
+  "minimumResponseTimeMs": 1.324756,
+  "maximumResponseTimeMs": 141.298333,
+  "totalRequests": 5724,
+  "throughputRequestsPerSecond": 190.24561651146445,
+  "errorRatePercent": 0,
+  "failedRequests": 0,
+  "checkSuccessPercent": 100
+}

@@ -18,6 +18,7 @@ public sealed class VillagesController : ControllerBase
     }
 
     [HttpGet]
+    [Microsoft.AspNetCore.OutputCaching.OutputCache(PolicyName = "VillageSearch")]
     [AllowAnonymous]
     public async Task<ActionResult<Qaryati.Application.Common.PagedResult<VillageDto>>> Search(
         [FromQuery] VillageQuery query,
@@ -78,4 +79,5 @@ public sealed class VillagesController : ControllerBase
         return NoContent();
     }
 }
+
 

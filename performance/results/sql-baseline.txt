@@ -1,0 +1,6 @@
+Executions LogicalReads AverageElapsedMs
+---------- ------------ ----------------
+5729 1264206 .292
+5729 74422 .339
+
+(2 rows affected)
