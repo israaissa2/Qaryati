@@ -11,6 +11,8 @@
         "tags": [
           "Audit"
         ],
+        "summary": "Retrieve entity audit history",
+        "description": "Returns recorded changes, actor identifiers, timestamps and before/after snapshots. Administrator access required.",
         "parameters": [
           {
             "name": "entityType",
@@ -32,25 +34,9 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Audit history.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/AuditEntryDto"
-                  }
-                }
-              },
               "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/AuditEntryDto"
-                  }
-                }
-              },
-              "text/json": {
                 "schema": {
                   "type": "array",
                   "items": {
@@ -60,11 +46,52 @@
               }
             }
           },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -79,6 +106,8 @@
         "tags": [
           "Auth"
         ],
+        "summary": "Register a reader account",
+        "description": "Creates a user with the Reader role. Privileged roles cannot be assigned during registration.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -99,8 +128,62 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "201": {
+            "description": "Reader account created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Authentication rate limit exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -110,6 +193,8 @@
         "tags": [
           "Auth"
         ],
+        "summary": "Authenticate user",
+        "description": "Validates credentials and returns a signed JWT, expiration time and assigned roles.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -131,7 +216,71 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Authentication succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials or unavailable account.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Authentication rate limit exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -141,15 +290,38 @@
         "tags": [
           "Auth"
         ],
+        "summary": "Get current user",
+        "description": "Returns the authenticated user's ID, email and roles.",
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Current user information.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentUserResponse"
+                }
+              }
+            }
           },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
-          "403": {
-            "description": "Insufficient permissions"
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -164,6 +336,8 @@
         "tags": [
           "Auth"
         ],
+        "summary": "Assign user role",
+        "description": "Replaces a user's role with Reader, Editor or Verifier. Only administrators can perform this operation. Previous tokens are invalidated after role changes.",
         "parameters": [
           {
             "name": "userId",
@@ -194,14 +368,75 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "Role assignment completed."
+          },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
           },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -216,6 +451,8 @@
         "tags": [
           "Geocoding"
         ],
+        "summary": "Search external geographic locations",
+        "description": "Returns geographic suggestions from Open-Meteo or Redis. Results are not automatically persisted as verified facts.",
         "parameters": [
           {
             "name": "query",
@@ -227,25 +464,9 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Matching geographic locations.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/GeocodingResultDto"
-                  }
-                }
-              },
               "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/GeocodingResultDto"
-                  }
-                }
-              },
-              "text/json": {
                 "schema": {
                   "type": "array",
                   "items": {
@@ -255,31 +476,62 @@
               }
             }
           },
-          "503": {
-            "description": "Service Unavailable",
+          "400": {
+            "description": "Invalid request or business rule violation.",
             "content": {
-              "text/plain": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
                 }
               }
             }
           },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Editor or Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "External geocoding provider unavailable.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -294,18 +546,12 @@
         "tags": [
           "Governorates"
         ],
+        "summary": "List governorate resources",
+        "description": "Returns available governorate resources.",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Resource collection.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/GovernorateDto"
-                  }
-                }
-              },
               "application/json": {
                 "schema": {
                   "type": "array",
@@ -313,13 +559,15 @@
                     "$ref": "#/components/schemas/GovernorateDto"
                   }
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/GovernorateDto"
-                  }
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -330,6 +578,8 @@
         "tags": [
           "Governorates"
         ],
+        "summary": "Create governorate",
+        "description": "Creates a new governorate.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -351,30 +601,81 @@
         },
         "responses": {
           "201": {
-            "description": "Created",
+            "description": "Resource created.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/GovernorateDto"
-                }
-              },
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GovernorateDto"
-                }
-              },
-              "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GovernorateDto"
                 }
               }
             }
           },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate resource or database constraint conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -389,6 +690,8 @@
         "tags": [
           "Governorates"
         ],
+        "summary": "Get governorate by ID",
+        "description": "Returns the requested governorate.",
         "parameters": [
           {
             "name": "id",
@@ -402,21 +705,31 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Resource found.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/GovernorateDto"
-                }
-              },
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GovernorateDto"
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found or not publicly visible.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GovernorateDto"
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -427,6 +740,8 @@
         "tags": [
           "Governorates"
         ],
+        "summary": "Update governorate",
+        "description": "Updates the resource using its current version token.",
         "parameters": [
           {
             "name": "id",
@@ -459,30 +774,91 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Updated resource.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/GovernorateDto"
-                }
-              },
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GovernorateDto"
-                }
-              },
-              "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GovernorateDto"
                 }
               }
             }
           },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version or constraint conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -495,6 +871,8 @@
         "tags": [
           "Governorates"
         ],
+        "summary": "Delete governorate",
+        "description": "Deletes the resource using its current version token. Administrator access is required.",
         "parameters": [
           {
             "name": "id",
@@ -517,13 +895,74 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Resource deleted."
+          },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
           },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version or referenced resource conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -538,6 +977,8 @@
         "tags": [
           "Knowledge"
         ],
+        "summary": "List knowledge entry resources",
+        "description": "Lists village records. Public users only receive verified records.",
         "parameters": [
           {
             "name": "villageId",
@@ -551,16 +992,8 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Resource collection.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/KnowledgeEntryDto"
-                  }
-                }
-              },
               "application/json": {
                 "schema": {
                   "type": "array",
@@ -568,13 +1001,25 @@
                     "$ref": "#/components/schemas/KnowledgeEntryDto"
                   }
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "404": {
+            "description": "Village not found.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/KnowledgeEntryDto"
-                  }
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -585,6 +1030,8 @@
         "tags": [
           "Knowledge"
         ],
+        "summary": "Create knowledge entry",
+        "description": "Creates a draft knowledge entry associated with a village.",
         "parameters": [
           {
             "name": "villageId",
@@ -617,30 +1064,91 @@
         },
         "responses": {
           "201": {
-            "description": "Created",
+            "description": "Resource created.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/KnowledgeEntryDto"
-                }
-              },
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/KnowledgeEntryDto"
-                }
-              },
-              "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/KnowledgeEntryDto"
                 }
               }
             }
           },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Editor or Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Village not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate resource or database constraint conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -655,6 +1163,8 @@
         "tags": [
           "Knowledge"
         ],
+        "summary": "Get knowledge entry by ID",
+        "description": "Returns the requested knowledge entry.",
         "parameters": [
           {
             "name": "villageId",
@@ -677,21 +1187,31 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Resource found.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/KnowledgeEntryDto"
-                }
-              },
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/KnowledgeEntryDto"
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found or not publicly visible.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/KnowledgeEntryDto"
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -702,6 +1222,8 @@
         "tags": [
           "Knowledge"
         ],
+        "summary": "Update knowledge entry",
+        "description": "Updates the resource using its current version token. Modification resets verification to Draft.",
         "parameters": [
           {
             "name": "villageId",
@@ -743,30 +1265,91 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Updated resource.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/KnowledgeEntryDto"
-                }
-              },
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/KnowledgeEntryDto"
-                }
-              },
-              "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/KnowledgeEntryDto"
                 }
               }
             }
           },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Editor or Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version or constraint conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -779,6 +1362,8 @@
         "tags": [
           "Knowledge"
         ],
+        "summary": "Delete knowledge entry",
+        "description": "Deletes the resource using its current version token. Administrator access is required.",
         "parameters": [
           {
             "name": "villageId",
@@ -810,13 +1395,74 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Resource deleted."
+          },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
           },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version or referenced resource conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -831,6 +1477,8 @@
         "tags": [
           "Knowledge"
         ],
+        "summary": "Review knowledge entry",
+        "description": "Verifies or rejects a record using its current version. Rejection requires a review note.",
         "parameters": [
           {
             "name": "villageId",
@@ -872,30 +1520,91 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Reviewed resource.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/KnowledgeEntryDto"
-                }
-              },
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/KnowledgeEntryDto"
-                }
-              },
-              "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/KnowledgeEntryDto"
                 }
               }
             }
           },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Verifier or Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version or concurrency conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -910,6 +1619,8 @@
         "tags": [
           "NearbyPlaces"
         ],
+        "summary": "List nearby place resources",
+        "description": "Lists village records. Public users only receive verified records.",
         "parameters": [
           {
             "name": "villageId",
@@ -923,16 +1634,8 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Resource collection.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/NearbyPlaceDto"
-                  }
-                }
-              },
               "application/json": {
                 "schema": {
                   "type": "array",
@@ -940,13 +1643,25 @@
                     "$ref": "#/components/schemas/NearbyPlaceDto"
                   }
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "404": {
+            "description": "Village not found.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/NearbyPlaceDto"
-                  }
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -957,6 +1672,8 @@
         "tags": [
           "NearbyPlaces"
         ],
+        "summary": "Create nearby place",
+        "description": "Creates a draft nearby place associated with a village.",
         "parameters": [
           {
             "name": "villageId",
@@ -989,30 +1706,91 @@
         },
         "responses": {
           "201": {
-            "description": "Created",
+            "description": "Resource created.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/NearbyPlaceDto"
-                }
-              },
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NearbyPlaceDto"
-                }
-              },
-              "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NearbyPlaceDto"
                 }
               }
             }
           },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Editor or Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Village not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate resource or database constraint conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1027,6 +1805,8 @@
         "tags": [
           "NearbyPlaces"
         ],
+        "summary": "Get nearby place by ID",
+        "description": "Returns the requested nearby place.",
         "parameters": [
           {
             "name": "villageId",
@@ -1049,21 +1829,31 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Resource found.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/NearbyPlaceDto"
-                }
-              },
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NearbyPlaceDto"
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found or not publicly visible.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NearbyPlaceDto"
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1074,6 +1864,8 @@
         "tags": [
           "NearbyPlaces"
         ],
+        "summary": "Update nearby place",
+        "description": "Updates the resource using its current version token. Modification resets verification to Draft.",
         "parameters": [
           {
             "name": "villageId",
@@ -1115,30 +1907,91 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Updated resource.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/NearbyPlaceDto"
-                }
-              },
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NearbyPlaceDto"
-                }
-              },
-              "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NearbyPlaceDto"
                 }
               }
             }
           },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Editor or Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version or constraint conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1151,6 +2004,8 @@
         "tags": [
           "NearbyPlaces"
         ],
+        "summary": "Delete nearby place",
+        "description": "Deletes the resource using its current version token. Administrator access is required.",
         "parameters": [
           {
             "name": "villageId",
@@ -1182,13 +2037,74 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Resource deleted."
+          },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
           },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version or referenced resource conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1203,6 +2119,8 @@
         "tags": [
           "NearbyPlaces"
         ],
+        "summary": "Review nearby place",
+        "description": "Verifies or rejects a record using its current version. Rejection requires a review note.",
         "parameters": [
           {
             "name": "villageId",
@@ -1244,30 +2162,91 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Reviewed resource.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/NearbyPlaceDto"
-                }
-              },
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NearbyPlaceDto"
-                }
-              },
-              "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NearbyPlaceDto"
                 }
               }
             }
           },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Verifier or Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version or concurrency conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1282,6 +2261,8 @@
         "tags": [
           "Population"
         ],
+        "summary": "List population record resources",
+        "description": "Lists village records. Public users only receive verified records.",
         "parameters": [
           {
             "name": "villageId",
@@ -1295,16 +2276,8 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Resource collection.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/PopulationRecordDto"
-                  }
-                }
-              },
               "application/json": {
                 "schema": {
                   "type": "array",
@@ -1312,13 +2285,25 @@
                     "$ref": "#/components/schemas/PopulationRecordDto"
                   }
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "404": {
+            "description": "Village not found.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/PopulationRecordDto"
-                  }
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1329,6 +2314,8 @@
         "tags": [
           "Population"
         ],
+        "summary": "Create population record",
+        "description": "Creates a draft population record associated with a village.",
         "parameters": [
           {
             "name": "villageId",
@@ -1361,30 +2348,91 @@
         },
         "responses": {
           "201": {
-            "description": "Created",
+            "description": "Resource created.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/PopulationRecordDto"
-                }
-              },
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PopulationRecordDto"
-                }
-              },
-              "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PopulationRecordDto"
                 }
               }
             }
           },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Editor or Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Village not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate resource or database constraint conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1399,6 +2447,8 @@
         "tags": [
           "Population"
         ],
+        "summary": "Get population record by ID",
+        "description": "Returns the requested population record.",
         "parameters": [
           {
             "name": "villageId",
@@ -1421,21 +2471,31 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Resource found.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/PopulationRecordDto"
-                }
-              },
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PopulationRecordDto"
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found or not publicly visible.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PopulationRecordDto"
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1446,6 +2506,8 @@
         "tags": [
           "Population"
         ],
+        "summary": "Update population record",
+        "description": "Updates the resource using its current version token. Modification resets verification to Draft.",
         "parameters": [
           {
             "name": "villageId",
@@ -1487,30 +2549,91 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Updated resource.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/PopulationRecordDto"
-                }
-              },
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PopulationRecordDto"
-                }
-              },
-              "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PopulationRecordDto"
                 }
               }
             }
           },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Editor or Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version or constraint conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1523,6 +2646,8 @@
         "tags": [
           "Population"
         ],
+        "summary": "Delete population record",
+        "description": "Deletes the resource using its current version token. Administrator access is required.",
         "parameters": [
           {
             "name": "villageId",
@@ -1554,13 +2679,74 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Resource deleted."
+          },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
           },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version or referenced resource conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1575,6 +2761,8 @@
         "tags": [
           "Population"
         ],
+        "summary": "Review population record",
+        "description": "Verifies or rejects a record using its current version. Rejection requires a review note.",
         "parameters": [
           {
             "name": "villageId",
@@ -1616,30 +2804,91 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Reviewed resource.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/PopulationRecordDto"
-                }
-              },
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PopulationRecordDto"
-                }
-              },
-              "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PopulationRecordDto"
                 }
               }
             }
           },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Verifier or Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version or concurrency conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1654,18 +2903,12 @@
         "tags": [
           "Sources"
         ],
+        "summary": "List source resources",
+        "description": "Returns available source resources.",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Resource collection.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/SourceDto"
-                  }
-                }
-              },
               "application/json": {
                 "schema": {
                   "type": "array",
@@ -1673,13 +2916,15 @@
                     "$ref": "#/components/schemas/SourceDto"
                   }
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/SourceDto"
-                  }
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1690,6 +2935,8 @@
         "tags": [
           "Sources"
         ],
+        "summary": "Create source",
+        "description": "Creates a new source.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1711,30 +2958,81 @@
         },
         "responses": {
           "201": {
-            "description": "Created",
+            "description": "Resource created.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/SourceDto"
-                }
-              },
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SourceDto"
-                }
-              },
-              "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SourceDto"
                 }
               }
             }
           },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Editor or Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate resource or database constraint conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1749,6 +3047,8 @@
         "tags": [
           "Sources"
         ],
+        "summary": "Get source by ID",
+        "description": "Returns the requested source.",
         "parameters": [
           {
             "name": "id",
@@ -1762,21 +3062,31 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Resource found.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/SourceDto"
-                }
-              },
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SourceDto"
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found or not publicly visible.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SourceDto"
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1787,6 +3097,8 @@
         "tags": [
           "Sources"
         ],
+        "summary": "Update source",
+        "description": "Updates the resource using its current version token.",
         "parameters": [
           {
             "name": "id",
@@ -1819,30 +3131,91 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Updated resource.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/SourceDto"
-                }
-              },
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SourceDto"
-                }
-              },
-              "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SourceDto"
                 }
               }
             }
           },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Editor or Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version or constraint conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1855,6 +3228,8 @@
         "tags": [
           "Sources"
         ],
+        "summary": "Delete source",
+        "description": "Deletes the resource using its current version token. Administrator access is required.",
         "parameters": [
           {
             "name": "id",
@@ -1877,13 +3252,74 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Resource deleted."
+          },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
           },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version or referenced resource conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1898,6 +3334,8 @@
         "tags": [
           "VillageNames"
         ],
+        "summary": "List village name resources",
+        "description": "Lists village records. Public users only receive verified records.",
         "parameters": [
           {
             "name": "villageId",
@@ -1911,16 +3349,8 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Resource collection.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/VillageNameDto"
-                  }
-                }
-              },
               "application/json": {
                 "schema": {
                   "type": "array",
@@ -1928,13 +3358,25 @@
                     "$ref": "#/components/schemas/VillageNameDto"
                   }
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "404": {
+            "description": "Village not found.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/VillageNameDto"
-                  }
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1945,6 +3387,8 @@
         "tags": [
           "VillageNames"
         ],
+        "summary": "Create village name",
+        "description": "Creates a draft village name associated with a village.",
         "parameters": [
           {
             "name": "villageId",
@@ -1977,30 +3421,91 @@
         },
         "responses": {
           "201": {
-            "description": "Created",
+            "description": "Resource created.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/VillageNameDto"
-                }
-              },
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VillageNameDto"
-                }
-              },
-              "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VillageNameDto"
                 }
               }
             }
           },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Editor or Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Village not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate resource or database constraint conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2015,6 +3520,8 @@
         "tags": [
           "VillageNames"
         ],
+        "summary": "Get village name by ID",
+        "description": "Returns the requested village name.",
         "parameters": [
           {
             "name": "villageId",
@@ -2037,21 +3544,31 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Resource found.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/VillageNameDto"
-                }
-              },
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VillageNameDto"
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found or not publicly visible.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VillageNameDto"
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -2062,6 +3579,8 @@
         "tags": [
           "VillageNames"
         ],
+        "summary": "Update village name",
+        "description": "Updates the resource using its current version token. Modification resets verification to Draft.",
         "parameters": [
           {
             "name": "villageId",
@@ -2103,30 +3622,91 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Updated resource.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/VillageNameDto"
-                }
-              },
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VillageNameDto"
-                }
-              },
-              "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VillageNameDto"
                 }
               }
             }
           },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Editor or Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version or constraint conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2139,6 +3719,8 @@
         "tags": [
           "VillageNames"
         ],
+        "summary": "Delete village name",
+        "description": "Deletes the resource using its current version token. Administrator access is required.",
         "parameters": [
           {
             "name": "villageId",
@@ -2170,13 +3752,74 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Resource deleted."
+          },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
           },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version or referenced resource conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2191,6 +3834,8 @@
         "tags": [
           "VillageNames"
         ],
+        "summary": "Review village name",
+        "description": "Verifies or rejects a record using its current version. Rejection requires a review note.",
         "parameters": [
           {
             "name": "villageId",
@@ -2232,30 +3877,91 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Reviewed resource.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/VillageNameDto"
-                }
-              },
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VillageNameDto"
-                }
-              },
-              "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VillageNameDto"
                 }
               }
             }
           },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Verifier or Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version or concurrency conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2270,6 +3976,8 @@
         "tags": [
           "Villages"
         ],
+        "summary": "Search villages",
+        "description": "Searches villages using name, governorate, sorting and pagination parameters.",
         "parameters": [
           {
             "name": "Search",
@@ -2319,21 +4027,38 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Paginated village search results.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/VillageDtoPagedResult"
-                }
-              },
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VillageDtoPagedResult"
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VillageDtoPagedResult"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -2344,6 +4069,8 @@
         "tags": [
           "Villages"
         ],
+        "summary": "Create village",
+        "description": "Creates a new village.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -2365,30 +4092,81 @@
         },
         "responses": {
           "201": {
-            "description": "Created",
+            "description": "Resource created.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/VillageDto"
-                }
-              },
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VillageDto"
-                }
-              },
-              "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VillageDto"
                 }
               }
             }
           },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Editor or Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate resource or database constraint conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2403,6 +4181,8 @@
         "tags": [
           "Villages"
         ],
+        "summary": "Get village by ID",
+        "description": "Returns the requested village.",
         "parameters": [
           {
             "name": "id",
@@ -2416,21 +4196,31 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Resource found.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/VillageDto"
-                }
-              },
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VillageDto"
                 }
-              },
-              "text/json": {
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found or not publicly visible.",
+            "content": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VillageDto"
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -2441,6 +4231,8 @@
         "tags": [
           "Villages"
         ],
+        "summary": "Update village",
+        "description": "Updates the resource using its current version token.",
         "parameters": [
           {
             "name": "id",
@@ -2473,30 +4265,91 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Updated resource.",
             "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/VillageDto"
-                }
-              },
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VillageDto"
-                }
-              },
-              "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VillageDto"
                 }
               }
             }
           },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Editor or Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version or constraint conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2509,6 +4362,8 @@
         "tags": [
           "Villages"
         ],
+        "summary": "Delete village",
+        "description": "Deletes the resource using its current version token. Administrator access is required.",
         "parameters": [
           {
             "name": "id",
@@ -2531,13 +4386,74 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Resource deleted."
+          },
+          "400": {
+            "description": "Invalid request or business rule violation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
           },
           "401": {
-            "description": "Authentication required"
+            "description": "Missing, expired or invalid access token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Insufficient permissions"
+            "description": "Insufficient permissions. Requires Admin.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version or referenced resource conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2804,6 +4720,27 @@
           "landAreaKm2": {
             "type": "number",
             "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CurrentUserResponse": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
             "nullable": true
           }
         },
@@ -3092,6 +5029,20 @@
         },
         "additionalProperties": false
       },
+      "RegisterResponse": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "ReviewRecordRequest": {
         "type": "object",
         "properties": {
@@ -3149,6 +5100,31 @@
           "version": {
             "type": "string",
             "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TokenResponse": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "nullable": true
+          },
+          "tokenType": {
+            "type": "string",
+            "nullable": true
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -3391,6 +5367,43 @@
           }
         },
         "additionalProperties": false
+      },
+      "ValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": { }
       },
       "VillageDto": {
         "type": "object",
