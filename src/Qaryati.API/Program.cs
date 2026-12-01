@@ -1,3 +1,4 @@
+using Qaryati.API.Caching;
 using Qaryati.API.Startup;
 using Qaryati.Infrastructure.Geocoding;
 using Qaryati.API;
@@ -21,7 +22,12 @@ var connectionString = builder.Configuration
     ?? throw new InvalidOperationException(
         "ConnectionStrings:Qaryati is required.");
 
-builder.Services.AddControllers();
+builder.Services.AddQaryatiOutputCache();
+
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add<VillageCacheInvalidationFilter>();
+});
 
 builder.Services.AddHealthChecks();
 
@@ -72,6 +78,8 @@ app.UseAuthentication();
 
 app.UseAuthorization();
 
+app.UseOutputCache();
+
 app.MapControllers();
 
 app.MapHealthChecks("/health").AllowAnonymous();
@@ -89,6 +97,7 @@ app.Run();
 public partial class Program
 {
 }
+
 
 
 

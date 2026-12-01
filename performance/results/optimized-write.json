@@ -1,0 +1,16 @@
+{
+  "phase": "optimized",
+  "scenario": "write",
+  "virtualUsers": 5,
+  "duration": "30s",
+  "k6Version": "1.0.0",
+  "averageResponseTimeMs": 13.845736579999986,
+  "p95ResponseTimeMs": 20.652274,
+  "minimumResponseTimeMs": 5.20007,
+  "maximumResponseTimeMs": 79.038331,
+  "totalRequests": 700,
+  "throughputRequestsPerSecond": 23.260458892482564,
+  "errorRatePercent": 0,
+  "failedRequests": 0,
+  "checkSuccessPercent": 100
+}
