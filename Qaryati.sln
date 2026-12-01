@@ -1,0 +1,48 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Qaryati.Domain", "src/Qaryati.Domain/Qaryati.Domain.csproj", "{9A5F0390-1701-4AF5-8924-A0364A49F9A5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Qaryati.Application", "src/Qaryati.Application/Qaryati.Application.csproj", "{164C14B8-39FB-491F-9516-BCC0CBF9D992}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Qaryati.Infrastructure", "src/Qaryati.Infrastructure/Qaryati.Infrastructure.csproj", "{ACC4483B-41DF-4345-BB4E-F7B75393A0DF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Qaryati.API", "src/Qaryati.API/Qaryati.API.csproj", "{A606286D-306B-4056-9CE1-B998EA0597DB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Qaryati.UnitTests", "tests/Qaryati.UnitTests/Qaryati.UnitTests.csproj", "{25310951-76CE-4CE2-B84D-73DB5B46A26A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Qaryati.IntegrationTests", "tests/Qaryati.IntegrationTests/Qaryati.IntegrationTests.csproj", "{BF2B3B1F-0424-4D78-9151-C4720E2A23C1}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9A5F0390-1701-4AF5-8924-A0364A49F9A5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9A5F0390-1701-4AF5-8924-A0364A49F9A5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9A5F0390-1701-4AF5-8924-A0364A49F9A5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9A5F0390-1701-4AF5-8924-A0364A49F9A5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{164C14B8-39FB-491F-9516-BCC0CBF9D992}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{164C14B8-39FB-491F-9516-BCC0CBF9D992}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{164C14B8-39FB-491F-9516-BCC0CBF9D992}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{164C14B8-39FB-491F-9516-BCC0CBF9D992}.Release|Any CPU.Build.0 = Release|Any CPU
+		{ACC4483B-41DF-4345-BB4E-F7B75393A0DF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ACC4483B-41DF-4345-BB4E-F7B75393A0DF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ACC4483B-41DF-4345-BB4E-F7B75393A0DF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ACC4483B-41DF-4345-BB4E-F7B75393A0DF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A606286D-306B-4056-9CE1-B998EA0597DB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A606286D-306B-4056-9CE1-B998EA0597DB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A606286D-306B-4056-9CE1-B998EA0597DB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A606286D-306B-4056-9CE1-B998EA0597DB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{25310951-76CE-4CE2-B84D-73DB5B46A26A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{25310951-76CE-4CE2-B84D-73DB5B46A26A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{25310951-76CE-4CE2-B84D-73DB5B46A26A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{25310951-76CE-4CE2-B84D-73DB5B46A26A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BF2B3B1F-0424-4D78-9151-C4720E2A23C1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BF2B3B1F-0424-4D78-9151-C4720E2A23C1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BF2B3B1F-0424-4D78-9151-C4720E2A23C1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BF2B3B1F-0424-4D78-9151-C4720E2A23C1}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
