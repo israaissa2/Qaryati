@@ -1,3 +1,4 @@
+using Qaryati.Infrastructure.Geocoding;
 using Qaryati.API;
 using Qaryati.API.Documentation;
 using Qaryati.API.Middleware;
@@ -26,6 +27,10 @@ builder.Services.AddQaryatiAuthentication(
     builder.Configuration);
 
 builder.Services.AddQaryatiServices();
+
+builder.Services.AddQaryatiGeocoding(
+    builder.Configuration.GetConnectionString("Redis"),
+    builder.Configuration["Geocoding:BaseUrl"]);
 
 builder.Services.AddQaryatiSwagger();
 
@@ -67,3 +72,4 @@ app.Run();
 public partial class Program
 {
 }
+

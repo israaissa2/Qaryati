@@ -34,6 +34,8 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
 
             DomainRuleException => 400,
 
+            GeocodingUnavailableException => 503,
+
             _ => 500
         };
 
@@ -44,6 +46,7 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
             403 => "Access denied",
             404 => "Resource not found",
             409 => "Resource conflict",
+            503 => "External service unavailable",
             _ => "Internal server error"
         };
 
@@ -72,3 +75,4 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
         return true;
     }
 }
+
