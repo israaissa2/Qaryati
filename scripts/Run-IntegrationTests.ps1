@@ -17,11 +17,26 @@ try {
         }
     }
 
+    $required = @(
+        "QARYATI_ADMIN_EMAIL",
+        "QARYATI_ADMIN_PASSWORD",
+        "QARYATI_REDIS_PASSWORD"
+    )
+
+    foreach ($name in $required) {
+        if ([string]::IsNullOrWhiteSpace($values[$name])) {
+            throw "Missing configuration: $name"
+        }
+    }
+
     $env:QARYATI_TEST_ADMIN_EMAIL =
         $values["QARYATI_ADMIN_EMAIL"]
 
     $env:QARYATI_TEST_ADMIN_PASSWORD =
         $values["QARYATI_ADMIN_PASSWORD"]
+
+    $env:QARYATI_TEST_REDIS_CONNECTION =
+        "127.0.0.1:16379,password=$($values['QARYATI_REDIS_PASSWORD']),abortConnect=false,connectTimeout=5000,syncTimeout=5000"
 
     $health = Invoke-RestMethod `
         "http://localhost:8080/health"
@@ -41,6 +56,9 @@ finally {
         -ErrorAction SilentlyContinue
 
     Remove-Item Env:QARYATI_TEST_ADMIN_PASSWORD `
+        -ErrorAction SilentlyContinue
+
+    Remove-Item Env:QARYATI_TEST_REDIS_CONNECTION `
         -ErrorAction SilentlyContinue
 
     Pop-Location
