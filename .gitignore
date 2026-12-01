@@ -8,3 +8,10 @@
 TestResults/
 performance/results/*.json
 *.user
+
+# Local deployment secrets
+.env
+.env.*
+!.env.example
+
+/secrets/

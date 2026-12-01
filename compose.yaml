@@ -1,0 +1,77 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: "${QARYATI_SQL_PASSWORD:?SQL password required}"
+    ports:
+      - "127.0.0.1:14333:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'SQLCMDPASSWORD="$$MSSQL_SA_PASSWORD" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -Q "SELECT 1" -b -o /dev/null'
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  redis:
+    image: redis:7.4-alpine
+    environment:
+      REDISCLI_AUTH: "${QARYATI_REDIS_PASSWORD:?Redis password required}"
+    command:
+      - redis-server
+      - --requirepass
+      - "${QARYATI_REDIS_PASSWORD}"
+    ports:
+      - "127.0.0.1:16379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8080"
+      Jwt__Issuer: Qaryati
+      Jwt__Audience: Qaryati.Client
+      Jwt__ExpirationMinutes: "30"
+      BootstrapAdmin__Email: "${QARYATI_ADMIN_EMAIL:?Admin email required}"
+      Database__ApplyMigrations: "true"
+      Swagger__Enabled: "true"
+    secrets:
+      - Jwt__Key
+      - BootstrapAdmin__Password
+      - ConnectionStrings__Qaryati
+      - ConnectionStrings__Redis
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  sqlserver-data:
+
+secrets:
+  Jwt__Key:
+    file: ./secrets/Jwt__Key
+
+  BootstrapAdmin__Password:
+    file: ./secrets/BootstrapAdmin__Password
+
+  ConnectionStrings__Qaryati:
+    file: ./secrets/ConnectionStrings__Qaryati
+
+  ConnectionStrings__Redis:
+    file: ./secrets/ConnectionStrings__Redis

@@ -1,3 +1,4 @@
+using Qaryati.API.Startup;
 using Qaryati.Infrastructure.Geocoding;
 using Qaryati.API;
 using Qaryati.API.Documentation;
@@ -8,12 +9,21 @@ using Qaryati.Infrastructure.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
+if (Directory.Exists("/run/secrets"))
+{
+    builder.Configuration.AddKeyPerFile(
+        directoryPath: "/run/secrets",
+        optional: false);
+}
+
 var connectionString = builder.Configuration
     .GetConnectionString("Qaryati")
     ?? throw new InvalidOperationException(
         "ConnectionStrings:Qaryati is required.");
 
 builder.Services.AddControllers();
+
+builder.Services.AddHealthChecks();
 
 builder.Services.AddProblemDetails();
 
@@ -64,6 +74,13 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+app.MapHealthChecks("/health").AllowAnonymous();
+
+if (app.Configuration.GetValue<bool>("Database:ApplyMigrations"))
+{
+    await DatabaseInitializer.InitializeAsync(app.Services);
+}
+
 await AuthSeeder.SeedAsync(
     app.Services, app.Configuration);
 
@@ -72,4 +89,7 @@ app.Run();
 public partial class Program
 {
 }
+
+
+
 
