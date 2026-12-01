@@ -10,6 +10,7 @@ public static class ServiceRegistration
         this IServiceCollection services)
     {
         services.AddScoped<AuditWriter>();
+        services.AddScoped<GeocodingService>();
         services.AddScoped<AuditQueryService>();
 
         services.AddScoped<IVillageService, VillageService>();
@@ -50,3 +51,4 @@ public static class ServiceRegistration
         return services;
     }
 }
+
